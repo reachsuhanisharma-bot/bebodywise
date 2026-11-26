@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Be Bodywise Connect – Routine Companion (Concept)</title>
+<meta name="description" content="A personalised companion for finding products, building routines, tracking progress and restocking on time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f9fc; --card:#ffffff; --ink:#2a2230; --muted:#6f6578; --line:#dce8ef;
+  --brand:#025d8c; --brand-d:#014a70; --brand-l:#e0f1fa; --plum:#0b2a3d; --mint:#dff3ea; --mint-d:#1f7a57;
+  --amber:#fff1d6; --amber-d:#9a6400; --radius:18px; --shadow:0 8px 30px rgba(11,42,61,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400;line-height:1.15}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(243,249,252,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'DM Serif Display',serif;font-size:21px;color:var(--plum);cursor:pointer}
+.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#4fb3e0);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px}
+.logo small{font:600 10px Inter;background:var(--plum);color:#fff;padding:2px 7px;border-radius:99px;letter-spacing:.06em;margin-left:2px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap;transition:.2s}
+nav button:hover{color:var(--plum);background:#e4f0f6}
+nav button.on{background:var(--plum);color:#fff}
+@media(max-width:760px){.nav{flex-direction:column;height:auto;padding:10px 0;align-items:stretch}.logo{justify-content:center}}
+
+/* generic */
+section.view{display:none;padding:44px 0 80px;animation:fade .35s ease}
+section.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font:600 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+.title{font-size:clamp(30px,5vw,46px);margin:8px 0 10px;color:var(--plum)}
+.lead{color:var(--muted);max-width:620px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:99px;font-weight:600;font-size:15px;transition:.2s}
+.btn.p{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(2,93,140,.3)}
+.btn.p:hover{background:var(--brand-d);transform:translateY(-1px)}
+.btn.s{background:#fff;border:1.5px solid var(--line);color:var(--plum)}
+.btn.s:hover{border-color:var(--plum)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.chip{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;background:var(--brand-l);color:var(--brand-d)}
+.chip.m{background:var(--mint);color:var(--mint-d)}.chip.a{background:var(--amber);color:var(--amber-d)}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.note{font-size:12.5px;color:var(--muted)}
+label.f{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:var(--plum)}
+input[type=text],input[type=time],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+
+/* hero */
+.hero{padding:56px 0 30px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(38px,6.4vw,66px);color:var(--plum)}
+.hero h1 em{color:var(--brand);font-style:italic}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.mock{background:linear-gradient(160deg,#fff,#e0f1fa);border-radius:28px;padding:22px;border:1px solid var(--line);box-shadow:var(--shadow);position:relative}
+.mock .row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);font-size:14px}
+.mock .row b{display:block;font-size:14px}.mock .row span{font-size:12px;color:var(--muted)}
+.dot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--brand-l);flex:none}
+.tick{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;flex:none}
+.tick.d{background:var(--mint-d);border-color:var(--mint-d)}
+.stat{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.stat div b{font:400 30px 'DM Serif Display';color:var(--plum);display:block}
+.stat div span{font-size:13px;color:var(--muted)}
+.feat{display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.25s}
+.feat:hover{transform:translateY(-4px)}
+.feat .ic{width:44px;height:44px;border-radius:14px;background:var(--brand-l);display:grid;place-items:center;font-size:21px}
+.feat h3{font-size:21px;color:var(--plum)}.feat p{font-size:14px;color:var(--muted)}
+.band{margin-top:60px;background:var(--plum);color:#fff;border-radius:28px;padding:38px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+@media(max-width:760px){.band{grid-template-columns:1fr;padding:26px}}
+.band h2{font-size:30px}.band p{color:#cfe3ee;margin-top:10px;font-size:15px}
+.band ul{list-style:none;display:grid;gap:10px;font-size:14.5px}
+.band li::before{content:"✓";color:#8fd3f4;font-weight:700;margin-right:10px}
+
+/* quiz */
+.opt{display:flex;gap:14px;align-items:center;padding:16px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-align:left;width:100%;transition:.2s}
+.opt:hover{border-color:var(--brand)}
+.opt.on{border-color:var(--brand);background:var(--brand-l)}
+.opt b{display:block;font-size:15px}.opt span.s{font-size:13px;color:var(--muted)}
+.opt .box{margin-left:auto;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:12px}
+.opt.on .box{background:var(--brand);border-color:var(--brand)}
+.progress{height:6px;background:var(--line);border-radius:9px;margin:18px 0 26px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--brand);transition:.4s}
+.res{display:flex;gap:16px}
+.res .pic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;flex:none}
+.why{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13.5px}
+.why li{margin-left:16px}
+
+/* routine */
+.slot{margin-top:26px}
+.slot h3{font-size:22px;margin-bottom:10px;color:var(--plum)}
+.task{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);margin-bottom:10px;transition:.2s}
+.task.done{background:var(--mint);border-color:#bfe6d4}
+.task.done .nm{text-decoration:line-through;opacity:.65}
+.task .nm{font-weight:600;font-size:15px}.task .sub{font-size:12.5px;color:var(--muted)}
+.task .tick{cursor:pointer}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);font-size:12px;font-weight:600;background:#fff}
+.days button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.streak{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--plum)}
+.flame{font-size:26px}
+.guide{font-size:13.5px;background:var(--amber);color:#6b4600;border-radius:12px;padding:10px 12px;margin-top:10px}
+.mini{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.mini:last-child{border:0}
+.x{color:var(--muted);font-size:13px;text-decoration:underline}
+
+/* progress */
+.range{display:flex;align-items:center;gap:12px}
+input[type=range]{accent-color:var(--brand);flex:1}
+.logitem{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
+.logitem:last-child{border:0}
+.score{width:42px;height:42px;border-radius:13px;background:var(--brand-l);color:var(--brand-d);display:grid;place-items:center;font-weight:700;flex:none}
+svg text{font:11px Inter;fill:#8a7f92}
+
+/* compare */
+.tablewrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:14px 16px;text-align:left;font-size:14px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#eef6fa;font-weight:600;color:var(--plum);font-size:13px}
+td:first-child{font-weight:600;color:var(--plum);background:#f8fbfd;white-space:nowrap}
+tr:last-child td{border:0}
+tr.hl td{background:#f2f9fd}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.pill{padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:500}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* restock */
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:9px}
+
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);background:var(--plum);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap nav">
+  <div class="logo" onclick="go('home')"><i>✦</i>Be Bodywise Connect<small>CONCEPT</small></div>
+  <nav id="nav">
+    <button data-v="home" class="on">Home</button>
+    <button data-v="find">Product Finder</button>
+    <button data-v="routine">My Routine</button>
+    <button data-v="progress">Progress</button>
+    <button data-v="compare">Compare</button>
+    <button data-v="restock">Restock</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">One place for your whole routine</span>
+      <h1>Stop juggling products. <em>Start seeing progress.</em></h1>
+      <p class="lead" style="margin-top:18px">Using different products for hair, underarms and body? Be Bodywise Connect brings discovery, usage guidance, reminders, progress tracking and restocking into one calm, connected experience.</p>
+      <div class="cta">
+        <button class="btn p" onclick="go('find')">Find my products →</button>
+        <button class="btn s" onclick="loadSample()">Try with sample data</button>
+      </div>
+      <div class="stat">
+        <div><b id="s1">0</b><span>products in your routine</span></div>
+        <div><b id="s2">0</b><span>day streak</span></div>
+        <div><b id="s3">0</b><span>progress check-ins</span></div>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="note" style="margin-bottom:10px;font-weight:600">Today · sample view</div>
+      <div class="row"><div class="dot">💧</div><div><b>Advanced Hair Growth Serum</b><span>Evening · Scalp</span></div><div class="tick d">✓</div></div>
+      <div class="row"><div class="dot">🍉</div><div><b>Underarm Roll-On</b><span>Morning · Underarms</span></div><div class="tick d">✓</div></div>
+      <div class="row"><div class="dot">🫧</div><div><b>5% AHA BHA Body Wash</b><span>Mon · Wed · Sat</span></div><div class="tick"></div></div>
+      <div class="row" style="background:var(--amber);border-color:#f3d9a4"><div class="dot" style="background:#fff">🔔</div><div><b>Restock soon</b><span>Roll-On has ~6 days left</span></div></div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:34px">
+    <div class="card feat" onclick="go('find')"><div class="ic">🎯</div><h3>Personalised Product Finder</h3><p>Answer a few questions about your concerns and preferences. Get matched products with clear reasons.</p></div>
+    <div class="card feat" onclick="go('routine')"><div class="ic">🗓️</div><h3>Routine Builder & Reminders</h3><p>Add products once. See what to use today, tick it off, and get gentle reminders.</p></div>
+    <div class="card feat" onclick="go('progress')"><div class="ic">📈</div><h3>Progress Dashboard</h3><p>Log how things feel and look. Spot trends over weeks, not guesses.</p></div>
+    <div class="card feat" onclick="go('compare')"><div class="ic">⚖️</div><h3>Compare & Information Hub</h3><p>Variants, pack sizes and intended use side by side, so choosing is easier.</p></div>
+    <div class="card feat" onclick="go('restock')"><div class="ic">🔁</div><h3>Repurchase Reminders</h3><p>Track pack usage and know before you run out.</p></div>
+    <div class="card feat"><div class="ic">🔒</div><h3>Private by design</h3><p>Everything stays on your device. No sign-up, no personal data collected.</p></div>
+  </div>
+
+  <div class="band">
+    <div><span class="eyebrow" style="color:#8fd3f4">Why this exists</span><h2 style="margin-top:8px">The gap isn't the product. It's what happens around it.</h2>
+      <p>Customer conversations showed a pattern: people love targeted products, but struggle to remember usage, stay consistent, compare variants and track results across several products.</p></div>
+    <ul>
+      <li>Product info is scattered across pages</li>
+      <li>Multiple products mean multiple instructions</li>
+      <li>Consistency is hard without reminders</li>
+      <li>Results are hard to judge without a record</li>
+      <li>Pack sizes and variants need easier comparison</li>
+    </ul>
+  </div>
+</section>
+
+<!-- FINDER -->
+<section class="view" id="v-find">
+  <span class="eyebrow">Product Finder</span>
+  <h2 class="title">Let's find what fits you.</h2>
+  <p class="lead">Three quick steps. No account needed.</p>
+  <div class="card" style="margin-top:26px;max-width:720px" id="quiz"></div>
+</section>
+
+<!-- ROUTINE -->
+<section class="view" id="v-routine">
+  <span class="eyebrow">My Routine</span>
+  <h2 class="title">Today, at a glance.</h2>
+  <div class="streak"><span class="flame">🔥</span><span id="streakTxt">0-day streak</span></div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-top:24px" id="rtGrid">
+    <div>
+      <div class="card"><div id="today"></div></div>
+      <div class="card" style="margin-top:18px">
+        <h3 style="font-size:21px;margin-bottom:6px">Reminders</h3>
+        <p class="note">Browser reminders work while this tab is open. Reminder times come from each product's schedule.</p>
+        <button class="btn s sm" style="margin-top:12px" onclick="enableNotif()">🔔 Enable browser reminders</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="font-size:21px">Add a product</h3>
+        <label class="f">Product</label><select id="addProd"></select>
+        <label class="f">When</label>
+        <select id="addSlot"><option value="AM">Morning</option><option value="PM">Evening</option></select>
+        <label class="f">Reminder time</label><input type="time" id="addTime" value="08:00">
+        <label class="f">Days</label><div class="days" id="addDays"></div>
+        <div class="guide" id="addGuide"></div>
+        <button class="btn p" style="margin-top:16px;width:100%;justify-content:center" onclick="addRoutine()">Add to routine</button>
+      </div>
+      <div class="card" style="margin-top:18px"><h3 style="font-size:21px;margin-bottom:6px">My products</h3><div id="myList"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section class="view" id="v-progress">
+  <span class="eyebrow">Progress Dashboard</span>
+  <h2 class="title">See the story, not just today.</h2>
+  <p class="lead">Quick check-ins each week help you judge how a product is working for you.</p>
+  <div class="grid" style="grid-template-columns:1fr 1.3fr;margin-top:26px" id="pgGrid">
+    <div class="card">
+      <h3 style="font-size:21px">New check-in</h3>
+      <label class="f">Concern</label><select id="logC"></select>
+      <label class="f">Date</label><input type="date" id="logD">
+      <label class="f">How is it looking / feeling? <b id="logV" style="color:var(--brand)">3</b>/5</label>
+      <div class="range"><span class="note">Worse</span><input type="range" id="logS" min="1" max="5" value="3" oninput="logV.textContent=this.value"><span class="note">Better</span></div>
+      <label class="f">Notes</label><textarea id="logN" rows="3" placeholder="e.g. less shedding in the shower, skin feels smoother…"></textarea>
+      <button class="btn p" style="margin-top:16px;width:100%;justify-content:center" onclick="addLog()">Save check-in</button>
+    </div>
+    <div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="font-size:21px">Trend</h3><select id="logF" style="width:auto" onchange="renderLogs()"></select></div><div id="chart"></div></div>
+      <div class="card" style="margin-top:18px"><h3 style="font-size:21px;margin-bottom:4px">History</h3><div id="logList"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="view" id="v-compare">
+  <span class="eyebrow">Compare & Info Hub</span>
+  <h2 class="title">Choose with confidence.</h2>
+  <p class="lead">Everything you need to compare, in one table. Tap a filter to focus.</p>
+  <div class="pills" id="cmpPills"></div>
+  <div class="tablewrap"><table id="cmpTable"></table></div>
+  <p class="note" style="margin-top:14px">Prices and exact pack sizes change often, so check the official store for the latest. Always follow the label on your pack.</p>
+</section>
+
+<!-- RESTOCK -->
+<section class="view" id="v-restock">
+  <span class="eyebrow">Repurchase Reminders</span>
+  <h2 class="title">Never run out mid-routine.</h2>
+  <p class="lead">Mark when you opened a pack and how long it usually lasts you. We'll estimate when to reorder.</p>
+  <div class="grid g2" style="margin-top:26px" id="rsGrid"></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  Be Bodywise Connect is an <b>unofficial concept prototype</b> built for a product-thinking assignment. It is not affiliated with or endorsed by Be Bodywise. Guidance shown is general starter guidance only; always follow product labels and consult a professional for skin or scalp concerns. All data stays in your browser's local storage.
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- DATA ---------- */
+const PRODUCTS = {
+  hair:{id:'hair',name:'Advanced Hair Growth Serum',emoji:'💧',color:'#e6f0ff',concern:'Hair thinning & hair fall',area:'Scalp',format:'Serum',
+    variants:'Single variant',packs:'Check store for current pack size',slot:'PM',time:'21:00',days:[0,1,2,3,4,5,6],packDays:30,
+    guide:'Consistency matters most with scalp care. Apply as directed on the pack and track changes over weeks, not days.',
+    bestFor:'Hair thinning, hair fall',note:'Results take time, so log a check-in weekly.'},
+  wm:{id:'wm',name:'Underarm Pigmentation Roll-On · Watermelon',emoji:'🍉',color:'#d9f0fb',concern:'Underarm pigmentation',area:'Underarms',format:'Roll-on',
+    variants:'Watermelon',packs:'Smaller pack only (currently)',slot:'AM',time:'08:00',days:[0,1,2,3,4,5,6],packDays:30,
+    guide:'Use on clean, dry underarms as directed on the pack. Pause and check the label if you notice irritation.',
+    bestFor:'Pigmentation + fruity fragrance lovers',note:'Smaller pack means more frequent restocking for daily users.'},
+  fl:{id:'fl',name:'Underarm Roll-On · Floral',emoji:'🌸',color:'#e6ecff',concern:'Underarm care',area:'Underarms',format:'Roll-on',
+    variants:'Floral',packs:'Two pack sizes available',slot:'AM',time:'08:00',days:[0,1,2,3,4,5,6],packDays:45,
+    guide:'Use on clean, dry underarms as directed on the pack. Pick the larger size if you use it daily.',
+    bestFor:'Everyday underarm care, floral fragrance, size flexibility',note:'Two sizes make it easy to start small or buy bigger.'},
+  aha:{id:'aha',name:'5% AHA BHA Exfoliating Body Wash',emoji:'🫧',color:'#e2f7ee',concern:'Rough texture & body bumps',area:'Body',format:'Body wash',
+    variants:'5% AHA BHA',packs:'Check store for current pack size',slot:'PM',time:'20:00',days:[1,3,6],packDays:40,
+    guide:'Start gradually (for example 2–3 times a week), patch test first, and use sunscreen on exposed skin during the day.',
+    bestFor:'Rough skin texture, body bumps',note:'Exfoliants need a frequency plan, so the routine builder schedules it for you.'}
+};
+const CONCERNS = [
+  {id:'hair',emoji:'💧',t:'Hair thinning or hair fall',s:'Scalp & hair care',p:['hair']},
+  {id:'ua',emoji:'🌿',t:'Underarm pigmentation or care',s:'Roll-on options',p:['wm','fl']},
+  {id:'body',emoji:'✨',t:'Rough skin texture or body bumps',s:'Exfoliating body care',p:['aha']}
+];
+const DAYS=['S','M','T','W','T','F','S'];
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+/* ---------- STATE ---------- */
+let S = load();
+function load(){try{return Object.assign({routine:[],checks:{},logs:[],restock:{}},JSON.parse(localStorage.getItem('bwc')||'{}'))}catch(e){return {routine:[],checks:{},logs:[],restock:{}}}}
+function save(){try{localStorage.setItem('bwc',JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const todayKey=(d=new Date())=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- NAV ---------- */
+function go(v){
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  window.scrollTo({top:0,behavior:'smooth'});
+  history.replaceState(null,'','#'+v);
+  render();
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------- QUIZ ---------- */
+let Q={step:0,concerns:[],frag:'any',pack:'any',freq:'daily'};
+function renderQuiz(){
+  const el=$('quiz');const pct=[10,45,80,100][Q.step];
+  let h=`<div class="note">Step ${Math.min(Q.step+1,3)} of 3</div><div class="progress"><i style="width:${pct}%"></i></div>`;
+  if(Q.step===0){
+    h+=`<h3 style="font-size:26px;margin-bottom:6px">What would you like help with?</h3><p class="note" style="margin-bottom:16px">Pick one or more.</p><div class="grid">`;
+    CONCERNS.forEach(c=>{const on=Q.concerns.includes(c.id);
+      h+=`<button class="opt ${on?'on':''}" onclick="qc('${c.id}')"><div class="dot">${c.emoji}</div><div><b>${c.t}</b><span class="s">${c.s}</span></div><span class="box">${on?'✓':''}</span></button>`});
+    h+=`</div><div style="margin-top:22px;text-align:right"><button class="btn p" ${Q.concerns.length?'':'disabled'} onclick="Q.step=1;renderQuiz()">Next →</button></div>`;
+  }
+  if(Q.step===1){
+    h+=`<h3 style="font-size:26px;margin-bottom:16px">A few preferences</h3>`;
+    h+=`<label class="f" style="margin-top:0">Fragrance you lean towards <span class="note">(for underarm roll-ons)</span></label>${seg('frag',[['any','No preference'],['fruity','Fruity 🍉'],['floral','Floral 🌸']])}`;
+    h+=`<label class="f">Pack size</label>${seg('pack',[['any','Doesn\'t matter'],['small','Small to try'],['large','Bigger, I use it daily']])}`;
+    h+=`<label class="f">How consistently can you use products?</label>${seg('freq',[['daily','Daily'],['some','A few times a week'],['unsure','Not sure']])}`;
+    h+=`<div style="margin-top:24px;display:flex;justify-content:space-between"><button class="btn s" onclick="Q.step=0;renderQuiz()">← Back</button><button class="btn p" onclick="Q.step=2;renderQuiz()">See my matches →</button></div>`;
+  }
+  if(Q.step===2){
+    const recs=recommend();
+    h+=`<h3 style="font-size:26px;margin-bottom:16px">Your matches</h3><div class="grid">`;
+    recs.forEach(r=>{const p=PRODUCTS[r.id];const inR=S.routine.some(x=>x.id===p.id);
+      h+=`<div class="card" style="box-shadow:none"><div class="res"><div class="pic" style="background:${p.color}">${p.emoji}</div><div style="flex:1"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="chip">${p.concern}</span>${r.top?'<span class="chip m">Best match</span>':''}</div><b style="font-size:16px">${p.name}</b>
+      <ul class="why">${r.why.map(w=>`<li>${w}</li>`).join('')}</ul>
+      <div class="guide" style="margin-top:0">${p.guide}</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p sm" ${inR?'disabled':''} onclick="quickAdd('${p.id}')">${inR?'In your routine ✓':'+ Add to routine'}</button><button class="btn s sm" onclick="cmpFilter='${p.id}';go('compare')">Compare</button></div></div></div></div>`});
+    h+=`</div><div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn s" onclick="Q={step:0,concerns:[],frag:'any',pack:'any',freq:'daily'};renderQuiz()">Start over</button><button class="btn p" onclick="go('routine')">Go to my routine →</button></div>`;
+  }
+  el.innerHTML=h;
+}
+function seg(k,opts){return `<div class="pills" style="margin:0">${opts.map(o=>`<button class="pill ${Q[k]===o[0]?'on':''}" onclick="Q['${k}']='${o[0]}';renderQuiz()">${o[1]}</button>`).join('')}</div>`}
+function qc(id){const i=Q.concerns.indexOf(id);i>-1?Q.concerns.splice(i,1):Q.concerns.push(id);renderQuiz()}
+function recommend(){
+  const out=[];
+  Q.concerns.forEach(c=>{
+    const def=CONCERNS.find(x=>x.id===c);
+    if(c==='hair')out.push({id:'hair',top:true,why:['Targets hair thinning and hair fall, the concern you picked.','Works best with regular use, so we will set reminders and a weekly check-in.'+(Q.freq==='some'?' Since you may skip days, reminders will help.':'')]});
+    if(c==='body')out.push({id:'aha',top:true,why:['Combines cleansing with exfoliation for rough texture and body bumps.','Needs a sensible frequency, so we will schedule it for you.'+(Q.freq==='daily'?' Even if you can do daily, exfoliants are usually used a few times a week.':'')]});
+    if(c==='ua'){
+      let first='fl';
+      if(Q.pack==='large'||Q.frag==='floral')first='fl';
+      if(Q.frag==='fruity'&&Q.pack!=='large')first='wm';
+      const second=first==='fl'?'wm':'fl';
+      const wFl=['Comes in two pack sizes, so you can pick the one that suits how often you use it.'];
+      if(Q.frag==='floral')wFl.unshift('Matches your floral preference.');
+      const wWm=['Aimed at underarm pigmentation.'];
+      if(Q.frag==='fruity')wWm.unshift('Matches your fruity fragrance preference.');
+      if(Q.pack==='large')wWm.push('Heads-up: Watermelon currently comes in a smaller pack only, so you may restock more often.');
+      out.push({id:first,top:true,why:first==='fl'?wFl:wWm});
+      out.push({id:second,top:false,why:second==='fl'?wFl:wWm});
+    }
+  });
+  return out;
+}
+function quickAdd(id){if(S.routine.some(x=>x.id===id))return;const p=PRODUCTS[id];S.routine.push({id,slot:p.slot,time:p.time,days:[...p.days]});S.restock[id]=S.restock[id]||{opened:todayKey(),days:p.packDays};save();toast(p.name+' added ✓');renderQuiz()}
+
+/* ---------- ROUTINE ---------- */
+let newDays=[0,1,2,3,4,5,6];
+function initRoutineForm(){
+  $('addProd').innerHTML=Object.values(PRODUCTS).map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  $('addProd').onchange=syncForm;syncForm();
+}
+function syncForm(){const p=PRODUCTS[$('addProd').value];$('addSlot').value=p.slot;$('addTime').value=p.time;newDays=[...p.days];$('addGuide').textContent=p.guide;drawDays()}
+function drawDays(){$('addDays').innerHTML=DAYS.map((d,i)=>`<button class="${newDays.includes(i)?'on':''}" title="${DAYN[i]}" onclick="tDay(${i})">${d}</button>`).join('')}
+function tDay(i){const k=newDays.indexOf(i);k>-1?newDays.splice(k,1):newDays.push(i);drawDays()}
+function addRoutine(){
+  const id=$('addProd').value;
+  if(S.routine.some(x=>x.id===id))return toast('Already in your routine');
+  if(!newDays.length)return toast('Pick at least one day');
+  S.routine.push({id,slot:$('addSlot').value,time:$('addTime').value||'08:00',days:[...newDays]});
+  S.restock[id]=S.restock[id]||{opened:todayKey(),days:PRODUCTS[id].packDays};
+  save();toast('Added to your routine ✓');renderRoutine();
+}
+function removeR(id){S.routine=S.routine.filter(x=>x.id!==id);save();renderRoutine()}
+function tick(id){const k=todayKey();S.checks[k]=S.checks[k]||{};S.checks[k][id]=!S.checks[k][id];save();renderRoutine()}
+function dueOn(date){return S.routine.filter(r=>r.days.includes(date.getDay()))}
+function streak(){
+  let n=0;const d=new Date();
+  for(let i=0;i<365;i++){
+    const due=dueOn(d);
+    if(due.length){const c=S.checks[todayKey(d)]||{};const all=due.every(r=>c[r.id]);
+      if(all)n++;else if(i>0)break;else if(i===0){/* today incomplete: don't break */}}
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+function renderRoutine(){
+  const now=new Date(),k=todayKey(),c=S.checks[k]||{},due=dueOn(now);
+  let h=`<h3 style="font-size:22px">${DAYN[now.getDay()]}, ${now.toLocaleDateString(undefined,{day:'numeric',month:'long'})}</h3>`;
+  if(!S.routine.length)h+=`<div class="empty">Your routine is empty.<br><button class="btn p sm" style="margin-top:12px" onclick="go('find')">Find products</button> <button class="btn s sm" style="margin-top:12px" onclick="loadSample()">Load sample</button></div>`;
+  else if(!due.length)h+=`<div class="empty">Nothing scheduled today. Rest day 🌿</div>`;
+  else{
+    ['AM','PM'].forEach(sl=>{
+      const items=due.filter(r=>r.slot===sl).sort((a,b)=>a.time.localeCompare(b.time));
+      if(!items.length)return;
+      h+=`<div class="slot"><h3>${sl==='AM'?'☀️ Morning':'🌙 Evening'}</h3>`;
+      items.forEach(r=>{const p=PRODUCTS[r.id];h+=`<div class="task ${c[r.id]?'done':''}"><div class="dot" style="background:${p.color}">${p.emoji}</div><div style="flex:1"><div class="nm">${p.name}</div><div class="sub">${r.time} · ${p.area}</div></div><div class="tick ${c[r.id]?'d':''}" onclick="tick('${r.id}')">${c[r.id]?'✓':''}</div></div>`});
+      h+=`</div>`;
+    });
+    const done=due.filter(r=>c[r.id]).length;
+    h+=`<p class="note" style="margin-top:6px">${done}/${due.length} done today${done===due.length?' 🎉 All done!':''}</p>`;
+  }
+  $('today').innerHTML=h;
+  const st=streak();$('streakTxt').textContent=st+'-day streak';
+  $('myList').innerHTML=S.routine.length?S.routine.map(r=>{const p=PRODUCTS[r.id];return `<div class="mini"><div><b style="font-size:14px">${p.emoji} ${p.name}</b><div class="note">${r.slot==='AM'?'Morning':'Evening'} · ${r.time} · ${r.days.length===7?'Every day':r.days.map(d=>DAYN[d]).join(', ')}</div></div><button class="x" onclick="removeR('${r.id}')">Remove</button></div>`}).join(''):`<div class="note">No products yet.</div>`;
+}
+/* reminders */
+function enableNotif(){
+  if(!('Notification' in window))return toast('Notifications not supported here');
+  Notification.requestPermission().then(p=>toast(p==='granted'?'Reminders enabled ✓':'Permission not granted'));
+}
+setInterval(()=>{
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const n=new Date(),hm=n.toTimeString().slice(0,5),k=todayKey();
+  dueOn(n).forEach(r=>{const key='n_'+k+r.id;if(r.time===hm&&!sessionStorage.getItem(key)&&!(S.checks[k]||{})[r.id]){sessionStorage.setItem(key,1);new Notification('Time for your routine',{body:PRODUCTS[r.id].name})}});
+},30000);
+
+/* ---------- PROGRESS ---------- */
+function initProgress(){
+  $('logC').innerHTML=Object.values(PRODUCTS).map(p=>`<option value="${p.id}">${p.emoji} ${p.concern} (${p.name.split('·')[0].trim()})</option>`).join('');
+  $('logF').innerHTML=`<option value="all">All concerns</option>`+Object.values(PRODUCTS).map(p=>`<option value="${p.id}">${p.emoji} ${p.name.split('·')[0].trim()}${p.id==='fl'||p.id==='wm'?' · '+p.variants:''}</option>`).join('');
+  $('logD').value=todayKey();
+}
+function addLog(){
+  const e={id:Date.now(),p:$('logC').value,d:$('logD').value||todayKey(),s:+$('logS').value,n:$('logN').value.trim()};
+  S.logs.push(e);save();$('logN').value='';toast('Check-in saved ✓');renderLogs();
+}
+function delLog(id){S.logs=S.logs.filter(l=>l.id!==id);save();renderLogs()}
+function renderLogs(){
+  const f=$('logF').value;
+  const logs=S.logs.filter(l=>f==='all'||l.p===f).sort((a,b)=>a.d.localeCompare(b.d));
+  // chart
+  if(logs.length<2){$('chart').innerHTML=`<div class="empty">Add at least two check-ins to see your trend.</div>`}
+  else{
+    const W=560,H=210,pl=34,pr=14,pt=14,pb=30;
+    const t0=new Date(logs[0].d).getTime(),t1=new Date(logs[logs.length-1].d).getTime(),span=Math.max(t1-t0,86400000);
+    const X=d=>pl+((new Date(d).getTime()-t0)/span)*(W-pl-pr),Y=s=>pt+(5-s)/4*(H-pt-pb);
+    let grid='';for(let s=1;s<=5;s++)grid+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(s)}" y2="${Y(s)}" stroke="#e3edf3"/><text x="8" y="${Y(s)+4}">${s}</text>`;
+    const pts=logs.map(l=>[X(l.d),Y(l.s)]);
+    const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const area=path+` L${pts[pts.length-1][0]} ${H-pb} L${pts[0][0]} ${H-pb} Z`;
+    $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#025d8c" stop-opacity=".25"/><stop offset="1" stop-color="#025d8c" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#g)"/><path d="${path}" fill="none" stroke="#025d8c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="#025d8c" stroke-width="3"/>`).join('')}<text x="${pl}" y="${H-8}">${fmt(logs[0].d)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end">${fmt(logs[logs.length-1].d)}</text></svg>
+    <p class="note" style="margin-top:6px">${trendMsg(logs)}</p>`;
+  }
+  const list=[...logs].reverse();
+  $('logList').innerHTML=list.length?list.map(l=>{const p=PRODUCTS[l.p];return `<div class="logitem"><div class="score">${l.s}</div><div style="flex:1"><b style="font-size:14px">${p.emoji} ${p.concern}</b> <span class="note">· ${fmt(l.d)}</span><div style="font-size:14px;color:var(--muted)">${esc(l.n)||'<i>No notes</i>'}</div></div><button class="x" onclick="delLog(${l.id})">Delete</button></div>`}).join(''):`<div class="empty">No check-ins yet.</div>`;
+}
+function trendMsg(l){const a=l[0].s,b=l[l.length-1].s;return b>a?`📈 Up ${b-a} point${b-a>1?'s':''} since your first check-in. Keep going.`:b<a?`Down ${a-b} since your first check-in. Review your usage consistency, and check the label or a professional if you are concerned.`:'Steady so far. Progress often takes several weeks, so keep logging.'}
+const fmt=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- COMPARE ---------- */
+let cmpFilter='all';
+function renderCompare(){
+  const pills=[['all','All products'],['hair','Hair'],['ua','Underarm'],['aha','Body']];
+  $('cmpPills').innerHTML=pills.map(p=>`<button class="pill ${cmpFilter===p[0]?'on':''}" onclick="cmpFilter='${p[0]}';renderCompare()">${p[1]}</button>`).join('');
+  let list=Object.values(PRODUCTS);
+  if(cmpFilter==='hair')list=[PRODUCTS.hair];
+  if(cmpFilter==='ua')list=[PRODUCTS.wm,PRODUCTS.fl];
+  if(cmpFilter==='aha')list=[PRODUCTS.aha];
+  if(PRODUCTS[cmpFilter])list=[PRODUCTS[cmpFilter]];
+  const rows=[['Intended concern','concern'],['Body area','area'],['Format','format'],['Variant','variants'],['Pack sizes','packs'],['Best for','bestFor'],['Starter guidance','guide'],['Good to know','note']];
+  let h=`<tr><th></th>${list.map(p=>`<th>${p.emoji} ${p.name}</th>`).join('')}</tr>`;
+  rows.forEach(r=>{h+=`<tr class="${r[1]==='packs'?'hl':''}"><td>${r[0]}</td>${list.map(p=>`<td>${r[1]==='packs'?`<span class="chip ${p.id==='fl'?'m':p.id==='wm'?'a':''}">${p[r[1]]}</span>`:p[r[1]]}</td>`).join('')}</tr>`});
+  h+=`<tr><td>Add it</td>${list.map(p=>`<td><button class="btn p sm" onclick="quickAdd('${p.id}');renderCompare()">${S.routine.some(x=>x.id===p.id)?'In routine ✓':'+ Routine'}</button></td>`).join('')}</tr>`;
+  $('cmpTable').innerHTML=h;
+}
+
+/* ---------- RESTOCK ---------- */
+function renderRestock(){
+  const items=S.routine;
+  if(!items.length){$('rsGrid').innerHTML=`<div class="card empty" style="grid-column:1/-1">Add products to your routine first.<br><button class="btn p sm" style="margin-top:12px" onclick="go('find')">Find products</button></div>`;return}
+  $('rsGrid').innerHTML=items.map(r=>{
+    const p=PRODUCTS[r.id],rs=S.restock[r.id]||(S.restock[r.id]={opened:todayKey(),days:p.packDays});
+    const used=Math.max(0,Math.round((new Date(todayKey())-new Date(rs.opened))/86400000));
+    const left=Math.max(0,rs.days-used),pct=Math.min(100,used/rs.days*100);
+    const col=left<=7?'#025d8c':left<=14?'#f0a500':'#1f7a57';
+    const msg=left===0?'Likely empty. Time to reorder!':left<=7?`About ${left} days left. Reorder soon.`:`About ${left} days left.`;
+    return `<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="dot" style="background:${p.color}">${p.emoji}</div><div><b>${p.name}</b><div class="note">${p.packs}</div></div></div>
+    <div class="bar"><i style="width:${pct}%;background:${col}"></i></div>
+    <p style="margin-top:8px;font-weight:600;font-size:14px;color:${col}">${msg}</p>
+    <div class="grid g2" style="gap:10px"><div><label class="f">Opened on</label><input type="date" value="${rs.opened}" onchange="rsSet('${r.id}','opened',this.value)"></div>
+    <div><label class="f">Usually lasts me (days)</label><input type="number" min="5" max="180" value="${rs.days}" onchange="rsSet('${r.id}','days',+this.value)"></div></div>
+    <p class="note" style="margin-top:8px">Starting estimate only. Adjust to match how you actually use it.</p>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s sm" onclick="rsSet('${r.id}','opened','${todayKey()}');toast('Marked as new pack ✓')">Started a new pack</button>${left<=14?`<span class="chip a" style="align-self:center">Reorder window</span>`:''}</div></div>`}).join('');
+}
+function rsSet(id,k,v){S.restock[id][k]=v;save();renderRestock()}
+
+/* ---------- SAMPLE + HOME ---------- */
+function loadSample(){
+  S.routine=[
+    {id:'hair',slot:'PM',time:'21:00',days:[0,1,2,3,4,5,6]},
+    {id:'wm',slot:'AM',time:'08:00',days:[0,1,2,3,4,5,6]},
+    {id:'aha',slot:'PM',time:'20:00',days:[1,3,6]}];
+  const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return todayKey(x)};
+  S.restock={hair:{opened:d(12),days:30},wm:{opened:d(24),days:30},aha:{opened:d(10),days:40}};
+  S.logs=[[28,2,'hair','Noticing a lot of hair fall in the shower.'],[21,2,'hair','About the same. Staying consistent.'],[14,3,'hair','Slightly less shedding this week.'],[7,3,'hair','Hair feels a little fuller at the roots.'],[1,4,'hair','Definitely less hair on the brush.'],[20,2,'wm','Starting point photo taken.'],[8,3,'wm','Skin tone looks a bit more even.']].map((a,i)=>({id:i+1,d:d(a[0]),s:a[1],p:a[2],n:a[3]}));
+  S.checks={};for(let i=1;i<=4;i++){const x=new Date();x.setDate(x.getDate()-i);S.checks[todayKey(x)]={};dueOn(x).forEach(r=>S.checks[todayKey(x)][r.id]=true)}
+  save();toast('Sample data loaded ✓');go('routine');
+}
+function renderHome(){$('s1').textContent=S.routine.length;$('s2').textContent=streak();$('s3').textContent=S.logs.length}
+
+function render(){renderHome();renderQuiz();renderRoutine();renderLogs();renderCompare();renderRestock()}
+initRoutineForm();initProgress();
+const h=location.hash.slice(1);if(['find','routine','progress','compare','restock'].includes(h))go(h);else render();
+</script>
+</body>
+</html>
